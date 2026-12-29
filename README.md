@@ -98,7 +98,7 @@ The order flow is as small as it can be while still being correct. It has no aut
 migrations and no delayed retries, and a failed message goes straight to a dead-letter queue. The compose
 file has no passwords and is for local use only.
 
-Sister repository: [dotnet-failure-modes](https://github.com/SamehMohamedEl-Sayed/dotnet-failure-modes)
+Sister repository: [dotnet-failure-modes](https://github.com/SamehNajim/dotnet-failure-modes)
 does the same for concurrency, redelivery and load.
 
 ## License
