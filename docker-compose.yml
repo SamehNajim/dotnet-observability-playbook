@@ -1,0 +1,36 @@
+# For local use only. There are no real credentials here: PostgreSQL accepts any local connection,
+# RabbitMQ keeps its built-in guest user, the dashboard has no login. Every port is bound to loopback.
+name: observability-playbook
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: orders
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports: ["127.0.0.1:25432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "orders"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  rabbitmq:
+    image: rabbitmq:4.1-management-alpine
+    ports: ["127.0.0.1:25672:5672"]
+    healthcheck:
+      # Not rabbitmq-diagnostics: run as root before the broker has started, it can create the Erlang
+      # cookie first, and then the broker cannot read it and exits.
+      test: ["CMD", "nc", "-z", "127.0.0.1", "5672"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # Traces, metrics and logs in one page: http://localhost:18888
+  dashboard:
+    image: mcr.microsoft.com/dotnet/aspire-dashboard:13.6.5
+    environment:
+      ASPIRE_DASHBOARD_UNSECURED_ALLOW_ANONYMOUS: "true"
+    ports:
+      - "127.0.0.1:18888:18888"
+      - "127.0.0.1:4317:18889"
